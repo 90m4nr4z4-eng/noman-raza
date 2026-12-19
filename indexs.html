@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>बिज़नेस कैटलॉग</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-flex">
+      <div>
+        <h1 id="brandName">बिज़नेस कैटलॉग</h1>
+        <p class="subtitle">सीधे कैटलॉग देखें और WhatsApp पर ऑर्डर करें</p>
+      </div>
+      <a id="headerWaBtn" class="btn btn-gold" target="_blank" rel="noopener">WhatsApp संपर्क</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls" aria-label="खोज और फ़िल्टर">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="प्रोडक्ट या फ़ैब्रिक खोजें..."
+        aria-label="प्रोडक्ट खोजें"
+      />
+      <div id="categoryBar" class="category-bar"></div>
+    </section>
+
+    <section id="catalogGrid" class="catalog-grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year"></span> बिज़नेस कैटलॉग — सभी अधिकार सुरक्षित।</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
