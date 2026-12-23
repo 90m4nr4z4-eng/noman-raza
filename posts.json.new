@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "slug": "banarsi-saree-1",
+    "title": "Banarsi Silk Saree Collection",
+    "image": "",
+    "labels": ["Saree", "Popular"],
+    "body": "<p class='urdu-text'>یہ ایک نمونہ پوسٹ ہے۔ اپنی اصل تحریر اور تصاویر یہاں شامل کریں۔</p>"
+  },
+  {
+    "id": 2,
+    "slug": "old-project-archive",
+    "title": "Old Project Archive",
+    "image": "",
+    "labels": ["Archive"],
+    "body": "<p class='urdu-text'>پرانے پراجیکٹس کی تفصیل یہاں درج کریں۔</p>"
+  }
+]
