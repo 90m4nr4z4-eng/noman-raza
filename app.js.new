@@ -1,0 +1,229 @@
+const NOMANI_FALLBACK_IMG =
+  "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='352' height='204'%3E%3Crect width='100%25' height='100%25' fill='%234a1220'/%3E%3Ctext x='50%25' y='54%25' fill='%23ffffff' font-size='22' font-family='sans-serif' text-anchor='middle'%3ENOMANI%3C/text%3E%3C/svg%3E";
+
+let NOMANI_ALL_POSTS = [];
+let NOMANI_CURRENT_MODE = "popular";
+let NOMANI_CURRENT_LABEL = "";
+let NOMANI_CURRENT_QUERY = "";
+let NOMANI_CURRENT_PAGE = 1;
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function toggleNomaniMenu(open) {
+  const drawer = document.getElementById("nomaniMenuDrawer");
+  const backdrop = document.getElementById("nomaniMenuBackdrop");
+  if (!drawer || !backdrop) return;
+  drawer.classList.toggle("open", open);
+  backdrop.classList.toggle("open", open);
+}
+
+function toggleNomaniSearch() {
+  const wrap = document.getElementById("nomaniSearchWrap");
+  if (wrap) wrap.classList.toggle("is-open");
+}
+
+function getPerPage() {
+  return window.innerWidth < 900 ? 6 : 9;
+}
+
+function populateLabels() {
+  const select = document.getElementById("nomaniLabelSelect");
+  if (!select) return;
+  const set = new Set();
+  NOMANI_ALL_POSTS.forEach((post) => {
+    (post.labels || []).forEach((lbl) => set.add(lbl));
+  });
+  set.forEach((lbl) => {
+    const opt = document.createElement("option");
+    opt.value = lbl;
+    opt.textContent = lbl;
+    select.appendChild(opt);
+  });
+}
+
+function getFilteredPosts() {
+  let list = [...NOMANI_ALL_POSTS];
+
+  if (NOMANI_CURRENT_LABEL) {
+    list = list.filter((p) => (p.labels || []).includes(NOMANI_CURRENT_LABEL));
+  }
+
+  if (NOMANI_CURRENT_QUERY) {
+    const q = NOMANI_CURRENT_QUERY.toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.body.toLowerCase().includes(q)
+    );
+  }
+
+  if (NOMANI_CURRENT_MODE === "old") {
+    list.reverse();
+  } else if (NOMANI_CURRENT_MODE === "new") {
+    list.sort((a, b) => (b.id || 0) - (a.id || 0));
+  }
+
+  return list;
+}
+
+function renderGrid() {
+  const grid = document.getElementById("nomaniPostGrid");
+  if (!grid) return;
+
+  const list = getFilteredPosts();
+  const perPage = getPerPage();
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  if (NOMANI_CURRENT_PAGE > totalPages) NOMANI_CURRENT_PAGE = 1;
+
+  const start = (NOMANI_CURRENT_PAGE - 1) * perPage;
+  const slice = list.slice(start, start + perPage);
+
+  if (!slice.length) {
+    grid.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>No posts found.</p>";
+  } else {
+    grid.innerHTML = slice
+      .map((post) => {
+        const href = `index.html?post=${encodeURIComponent(post.slug)}`;
+        const img = post.image || NOMANI_FALLBACK_IMG;
+        return `
+          <a class="post-card" href="${href}">
+            <div class="post-thumb-wrap">
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(post.title)}" />
+            </div>
+            <div class="post-card-title">${escapeHtml(post.title)}</div>
+          </a>
+        `;
+      })
+      .join("");
+  }
+
+  renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+  const nav = document.getElementById("nomaniNumPagination");
+  if (!nav) return;
+  let out = "";
+  for (let i = 1; i <= totalPages; i++) {
+    const cls = i === NOMANI_CURRENT_PAGE ? "active-page" : "";
+    out += `<button type="button" class="${cls}" onclick="goToNomaniPage(${i})">${i}</button>`;
+  }
+  nav.innerHTML = out;
+}
+
+function goToNomaniPage(pageNum) {
+  NOMANI_CURRENT_PAGE = pageNum;
+  renderGrid();
+}
+
+function renderScrollRow(posts) {
+  const row = document.getElementById("nomaniScrollRow");
+  if (!row) return;
+  if (!posts.length) {
+    row.innerHTML = "<p style='color:#555;'>No posts found for this selection.</p>";
+    return;
+  }
+  row.innerHTML = posts
+    .map((post) => {
+      const href = `index.html?post=${encodeURIComponent(post.slug)}`;
+      const img = post.image || NOMANI_FALLBACK_IMG;
+      return `
+        <a class="scroll-item" href="${href}">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(post.title)}" />
+          <p>${escapeHtml(post.title)}</p>
+        </a>
+      `;
+    })
+    .join("");
+}
+
+function loadNomaniFeed(mode, btn) {
+  NOMANI_CURRENT_MODE = mode || "popular";
+  NOMANI_CURRENT_LABEL = "";
+  NOMANI_CURRENT_PAGE = 1;
+
+  const sel = document.getElementById("nomaniLabelSelect");
+  if (sel) sel.value = "";
+
+  if (btn) {
+    document.querySelectorAll(".feed-tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  renderScrollRow(getFilteredPosts());
+  renderGrid();
+}
+
+function loadNomaniLabelFeed(label) {
+  NOMANI_CURRENT_LABEL = (label || "").trim();
+  NOMANI_CURRENT_PAGE = 1;
+  document.querySelectorAll(".feed-tab-btn").forEach((b) => b.classList.remove("active"));
+  renderScrollRow(getFilteredPosts());
+  renderGrid();
+}
+
+function handleSearch(event) {
+  event.preventDefault();
+  const input = document.getElementById("nomaniSearchInput");
+  NOMANI_CURRENT_QUERY = input ? input.value.trim() : "";
+  NOMANI_CURRENT_PAGE = 1;
+  renderGrid();
+}
+
+function initShareLinks(title, pageUrl) {
+  const bar = document.getElementById("nomaniShareBar");
+  if (!bar) return;
+  const encTitle = encodeURIComponent(title);
+  const encUrl = encodeURIComponent(pageUrl);
+
+  const wa = bar.querySelector(".js-share-wa");
+  const fb = bar.querySelector(".js-share-fb");
+  const pin = bar.querySelector(".js-share-pin");
+  const mail = bar.querySelector(".js-share-mail");
+
+  if (wa) wa.href = `https://api.whatsapp.com/send?text=${encTitle}%20${encUrl}`;
+  if (fb) fb.href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+  if (pin) pin.href = `https://pinterest.com/pin/create/button/?url=${encUrl}&description=${encTitle}`;
+  if (mail) mail.href = `mailto:?subject=${encTitle}&body=${encUrl}`;
+}
+
+function checkSinglePostView() {
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get("post");
+  if (!slug) return;
+
+  const post = NOMANI_ALL_POSTS.find((p) => p.slug === slug);
+  const article = document.getElementById("nomaniSinglePost");
+  if (!post || !article) return;
+
+  document.getElementById("singlePostTitle").textContent = post.title;
+  document.getElementById("singlePostBody").innerHTML = post.body;
+  article.style.display = "block";
+  document.title = `${post.title} - NOMANI Studio`;
+  initShareLinks(post.title, window.location.href);
+}
+
+async function initNomaniTheme() {
+  try {
+    const res = await fetch("posts.json");
+    NOMANI_ALL_POSTS = await res.json();
+  } catch (e) {
+    NOMANI_ALL_POSTS = [];
+  }
+
+  populateLabels();
+  checkSinglePostView();
+  renderGrid();
+  renderScrollRow(getFilteredPosts());
+}
+
+window.addEventListener("resize", renderGrid);
+document.addEventListener("DOMContentLoaded", initNomaniTheme);
