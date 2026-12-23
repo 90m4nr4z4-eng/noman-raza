@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOMANI Studio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/jameel-noori-nastaleeq" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Slide-out 3-Line Menu Drawer -->
+  <div class="menu-backdrop" id="nomaniMenuBackdrop" onclick="toggleNomaniMenu(false)"></div>
+  <aside aria-label="Main Menu" class="menu-drawer" id="nomaniMenuDrawer">
+    <button aria-label="Close Menu" class="menu-close" onclick="toggleNomaniMenu(false)" type="button">&#10005;</button>
+    <div class="menu-gadget-area">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#nomaniPostGrid">All Posts</a></li>
+        <li><a href="#footer">Contact</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Unified Top Bar + Header (1344x609 ratio) -->
+  <div class="hero-unified" id="nomaniHero">
+    <div class="top-bar">
+      <span>NOMANI Studio</span>
+    </div>
+
+    <header class="site-header">
+      <div class="header-left">
+        <button aria-label="Open Menu" class="icon-btn" onclick="toggleNomaniMenu(true)" type="button">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+        </button>
+        <a aria-label="Home" class="icon-btn" href="index.html">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z" /></svg>
+        </a>
+        <div class="site-title-wrap">
+          <h1><a href="index.html">NOMANI Studio</a></h1>
+        </div>
+      </div>
+
+      <div class="search-hover-wrap" id="nomaniSearchWrap">
+        <button aria-label="Search" class="icon-btn" onclick="toggleNomaniSearch()" type="button">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" /></svg>
+        </button>
+        <div class="search-drawer">
+          <form onsubmit="handleSearch(event)">
+            <input id="nomaniSearchInput" name="q" placeholder="Search posts..." type="search" />
+          </form>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    <!-- Stacked Gadgets Below Header -->
+    <section class="stacked-gadgets" id="below-header-gadgets"></section>
+
+    <!-- Single Post View (shown when ?post=slug is opened) -->
+    <article class="article-full" id="nomaniSinglePost" style="display: none;">
+      <h2 id="singlePostTitle"></h2>
+      <div class="article-body" id="singlePostBody"></div>
+      <div aria-label="Share Post" class="share-center-bar" id="nomaniShareBar">
+        <a class="js-share-wa" rel="nofollow noopener" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+        <a class="js-share-fb" rel="nofollow noopener" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="https://instagram.com/" rel="nofollow noopener" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a class="js-share-pin" rel="nofollow noopener" target="_blank" title="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+        <a class="js-share-mail" title="Email"><i class="fa-solid fa-envelope"></i></a>
+      </div>
+    </article>
+
+    <!-- Main Posts Grid -->
+    <div class="post-grid" id="nomaniPostGrid"></div>
+
+    <!-- Popular / Old / New + Label Filter Horizontal Scroll Bar -->
+    <section class="feed-tabs-bar">
+      <div class="feed-controls-row">
+        <div class="feed-tabs">
+          <button class="feed-tab-btn active" onclick="loadNomaniFeed('popular', this)" type="button">Popular Posts</button>
+          <button class="feed-tab-btn" onclick="loadNomaniFeed('old', this)" type="button">Old Posts</button>
+          <button class="feed-tab-btn" onclick="loadNomaniFeed('new', this)" type="button">New Posts</button>
+        </div>
+        <div class="label-filter-wrap">
+          <label for="nomaniLabelSelect">Label:</label>
+          <select class="label-filter-select" id="nomaniLabelSelect" onchange="loadNomaniLabelFeed(this.value)">
+            <option value="">All Labels</option>
+          </select>
+        </div>
+      </div>
+      <div class="scroll-row" id="nomaniScrollRow"></div>
+    </section>
+
+    <!-- Dynamic Numbered Pagination -->
+    <nav aria-label="Pagination" class="num-pagination" id="nomaniNumPagination"></nav>
+
+    <!-- Mid & Home Image Slots -->
+    <section class="stacked-gadgets" id="mid-stacked-gadgets"></section>
+    <section class="stacked-gadgets" id="below-home-image-gadgets"></section>
+  </main>
+
+  <!-- Luxury Maroon Blur Curved Footer -->
+  <footer class="luxury-footer" id="footer">
+    <div class="footer-columns">
+      <div class="widget"><p>Footer Left</p></div>
+      <div class="widget"><p>Footer Center</p></div>
+      <div class="widget"><p>Footer Right</p></div>
+    </div>
+
+    <div class="social-row-5">
+      <a href="https://whatsapp.com/" rel="nofollow noopener" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="https://instagram.com/" rel="nofollow noopener" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://facebook.com/" rel="nofollow noopener" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://pinterest.com/" rel="nofollow noopener" target="_blank" title="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+      <a href="https://snapchat.com/" rel="nofollow noopener" target="_blank" title="Snapchat"><i class="fa-brands fa-snapchat"></i></a>
+    </div>
+
+    <div id="nomani-locked-credit">
+      Designing by <a href="https://nomani-digital-studio.blogspot.com/" rel="nofollow noopener" target="_blank">NOMANI</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
